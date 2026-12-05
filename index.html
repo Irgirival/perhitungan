@@ -31,7 +31,7 @@
   h2 .sub{font-size:.85rem; color:var(--muted); font-weight:400;}
 
   /* ---------- ringkasan ---------- */
-  .summary{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px;}
+  .summary{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px;}
   .stat{background:var(--card); border:1px solid var(--line); border-radius:12px;
         padding:14px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.06);}
   .stat .num{font-size:clamp(1.5rem,5vw,2.1rem); font-weight:800; color:var(--red-dark); font-variant-numeric:tabular-nums;}
@@ -41,9 +41,10 @@
                   transition:width .5s ease;}
 
   /* ---------- kartu calon ---------- */
-  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; perspective:1200px;}
   .card{background:var(--card); border:2px solid var(--line); border-radius:16px; overflow:hidden;
-        box-shadow:0 2px 8px rgba(0,0,0,.07); position:relative; transition:border-color .3s, transform .3s;}
+        box-shadow:0 2px 8px rgba(0,0,0,.07); position:relative; transition:border-color .3s, transform .3s;
+        transform-style:preserve-3d; will-change:transform;}
   .card.leading{border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,158,11,.35), 0 4px 14px rgba(0,0,0,.12);}
   .badge{position:absolute; top:10px; right:10px; z-index:2; background:var(--gold); color:#fff;
          font-weight:800; font-size:.75rem; letter-spacing:1px; padding:5px 10px; border-radius:999px;
@@ -150,10 +151,28 @@
   .winner-box .btn-ghost{background:transparent; color:#fff; border-color:#fff;}
   .tie-list{margin-top:10px; font-size:1.05rem;}
 
+  /* ---------- animasi masuk bilik ---------- */
+  @keyframes boothIn{from{opacity:0; transform:translateY(14px) scale(.98);} to{opacity:1; transform:translateY(0) scale(1);}}
+  .booth-enter{animation:boothIn .45s cubic-bezier(.2,.9,.3,1) both;}
+  .booth-stats{font-size:.85rem; color:var(--muted); margin-top:8px; padding-top:8px; border-top:1px dashed var(--line);
+               display:flex; flex-wrap:wrap; gap:2px 12px; font-variant-numeric:tabular-nums;}
+  .booth-stats b{color:var(--ink);}
+  .booth-stats .belum{color:var(--amber); font-weight:700;}
+
+  /* ---------- perayaan pemenang ---------- */
+  #fireworks{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;}
+  #confetti{position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1;}
+  .confetti{position:absolute; top:-20px; pointer-events:none; animation:cfall linear forwards;}
+  @keyframes cfall{0%{transform:translateY(-5vh) rotate(0deg); opacity:1;} 100%{transform:translateY(110vh) rotate(540deg); opacity:.9;}}
+  .sparkle{position:absolute; pointer-events:none; color:#fde68a; z-index:3;
+           animation:twinkle 1.2s ease-in-out infinite; text-shadow:0 0 8px #f59e0b, 0 0 16px #f59e0b;}
+  @keyframes twinkle{0%,100%{opacity:.15; transform:scale(.6) rotate(0deg);} 50%{opacity:1; transform:scale(1.15) rotate(25deg);}}
+  .winner-summary{margin-top:12px; font-size:.95rem; background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.28);
+                  border-radius:10px; padding:9px 12px; font-variant-numeric:tabular-nums;}
+
   footer{text-align:center; color:var(--muted); font-size:.82rem; padding:8px 16px 28px;}
   @media (max-width:640px){
     .summary{grid-template-columns:1fr 1fr;}
-    .summary .stat:last-child{grid-column:1 / -1;}
     .cards{grid-template-columns:1fr; max-width:420px; margin:0 auto;}
     .field{grid-template-columns:1fr 96px;}
   }
@@ -186,6 +205,10 @@
         <div class="lbl">Golput</div>
       </div>
       <div class="stat">
+        <div class="num" id="totalBelum">5.766</div>
+        <div class="lbl">Belum memilih</div>
+      </div>
+      <div class="stat">
         <div class="num" id="filledCount">0 / 13</div>
         <div class="lbl">Bilik sudah terisi</div>
         <div class="progress"><div id="fillBar"></div></div>
@@ -207,11 +230,11 @@
     <div class="table-scroll">
       <table>
         <thead>
-          <tr><th>TPS</th><th>No 1</th><th>No 2</th><th>No 3</th><th>Golput</th><th>Total Masuk</th><th>DPT</th></tr>
+          <tr><th>TPS</th><th>No 1</th><th>No 2</th><th>No 3</th><th>Golput</th><th>Nyoblos</th><th>Belum</th><th>Total Masuk</th><th>DPT</th></tr>
         </thead>
         <tbody id="recapBody"></tbody>
         <tfoot>
-          <tr><td>TOTAL</td><td id="ft1">0</td><td id="ft2">0</td><td id="ft3">0</td><td id="ftG">0</td><td id="ftT">0</td><td>5.766</td></tr>
+          <tr><td>TOTAL</td><td id="ft1">0</td><td id="ft2">0</td><td id="ft3">0</td><td id="ftG">0</td><td id="ftN">0</td><td id="ftB">5.766</td><td id="ftT">0</td><td>5.766</td></tr>
         </tfoot>
       </table>
     </div>
@@ -237,7 +260,9 @@
 
 <!-- ============ OVERLAY PEMENANG ============ -->
 <div id="overlay" class="overlay" role="dialog" aria-modal="true">
+  <canvas id="fireworks"></canvas>
   <div id="petals"></div>
+  <div id="confetti"></div>
   <div class="winner-box" id="winnerBox"></div>
 </div>
 
@@ -255,7 +280,7 @@ var CANDIDATES = [
 var TPS_LIST = [
   { id: 1, dpt: 2266, caps: [452, 452, 453, 453, 456] },
   { id: 2, dpt: 1342, caps: [447, 447, 448] },
-  { id: 3, dpt: 2158, caps: [431, 431, 432, 432, 432] }
+  { id: 3, dpt: 2158, caps: [431, 431, 431, 431, 434] }
 ];
 var TOTAL_DPT = 5766;
 var STORAGE_KEY = "perhitungan-pilkades-kasomalang-kulon-2026-v1";
@@ -276,6 +301,7 @@ function emptyDrafts() {
   return d;
 }
 var state = { results: emptyResults(), drafts: emptyDrafts(), photos: {}, announced: false };
+var firstRender = true; /* animasi masuk bilik hanya saat halaman pertama dibuka */
 
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* penyimpanan penuh / tidak tersedia */ }
@@ -325,10 +351,14 @@ function totals() {
       pt.c[0] += d[0]; pt.c[1] += d[1]; pt.c[2] += d[2]; pt.golput += d[3];
     });
     pt.total = pt.c[0] + pt.c[1] + pt.c[2] + pt.golput;
+    pt.nyoblos = pt.c[0] + pt.c[1] + pt.c[2];
+    pt.belum = tp.dpt - pt.total;
     t.c[0] += pt.c[0]; t.c[1] += pt.c[1]; t.c[2] += pt.c[2]; t.golput += pt.golput;
     t.perTps[tp.id] = pt;
   });
   t.masuk = t.c[0] + t.c[1] + t.c[2] + t.golput;
+  t.nyoblos = t.c[0] + t.c[1] + t.c[2];
+  t.belum = TOTAL_DPT - t.masuk;
   return t;
 }
 function photoHTML(cand, mode) {
@@ -341,11 +371,34 @@ function photoHTML(cand, mode) {
 }
 function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
 
+/* ================= COUNT-UP ANGKA =================
+   Angka bergerak naik dari nilai tampil sebelumnya menuju target selama
+   ~450ms (ease-out). Kalau nilai tidak berubah, langsung ditulis. */
+var displayed = { masuk: 0, golput: 0, belum: TOTAL_DPT, v0: 0, v1: 0, v2: 0 };
+function tweenValue(key, target, apply) {
+  var from = displayed[key];
+  if (from === target) { apply(target); return; }
+  if (tweenValue._timers === undefined) tweenValue._timers = {};
+  if (tweenValue._timers[key] != null) clearTimeout(tweenValue._timers[key]);
+  var start = Date.now(), dur = 450, diff = target - from;
+  function step() {
+    var p = Math.min(1, (Date.now() - start) / dur);
+    var eased = 1 - Math.pow(1 - p, 3);
+    var val = Math.round(from + diff * eased);
+    displayed[key] = val;
+    apply(val);
+    if (p < 1) tweenValue._timers[key] = setTimeout(step, 16);
+    else { displayed[key] = target; apply(target); }
+  }
+  tweenValue._timers[key] = setTimeout(step, 16);
+}
+
 /* ================= RENDER: PAPAN ================= */
 function renderBoard() {
   var t = totals();
-  $("totalMasuk").textContent = fmt(t.masuk);
-  $("totalGolput").textContent = fmt(t.golput);
+  tweenValue("masuk", t.masuk, function (v) { $("totalMasuk").textContent = fmt(v); });
+  tweenValue("golput", t.golput, function (v) { $("totalGolput").textContent = fmt(v); });
+  tweenValue("belum", t.belum, function (v) { $("totalBelum").textContent = fmt(v); });
   var f = filledCount();
   $("filledCount").textContent = f + " / 13";
   $("partBar").style.width = Math.min(100, (t.masuk / TOTAL_DPT) * 100) + "%";
@@ -370,7 +423,7 @@ function renderBoard() {
       '<div class="card-body">' +
         '<div class="no">NOMOR URUT ' + cand.no + '</div>' +
         '<h3>' + escapeHtml(cand.name) + '</h3>' +
-        '<div class="votes">' + fmt(v) + '</div>' +
+        '<div class="votes" id="vote-' + (i + 1) + '">' + fmt(displayed["v" + i]) + '</div>' +
         '<div class="pct">' + pct.toFixed(1).replace(".", ",") + '% dari suara masuk</div>' +
         '<div class="bar"><div style="width:' + pct.toFixed(1) + '%"></div></div>' +
         '<div class="change-photo">' +
@@ -380,6 +433,12 @@ function renderBoard() {
       '</div></article>';
   });
   $("cards").innerHTML = html;
+  CANDIDATES.forEach(function (cand, i) {
+    tweenValue("v" + i, t.c[i], function (val) {
+      var el = $("vote-" + (i + 1));
+      if (el) el.textContent = fmt(val);
+    });
+  });
 
   // banner pemenang
   var banner = $("winnerBanner");
@@ -409,14 +468,17 @@ function renderAnnounceBtn() {
 /* ================= RENDER: INPUT BILIK ================= */
 function renderInputs() {
   var html = "";
+  var boothSeq = 0;
   TPS_LIST.forEach(function (tp) {
     var pt = totals().perTps[tp.id];
     html += '<div class="tps-block"><div class="tps-head"><strong>TPS ' + tp.id + '</strong>' +
       '<span>DPT ' + fmt(tp.dpt) + ' &bull; Masuk: ' + fmt(pt.total) +
       ' &bull; No 1: ' + fmt(pt.c[0]) + ' &bull; No 2: ' + fmt(pt.c[1]) +
-      ' &bull; No 3: ' + fmt(pt.c[2]) + ' &bull; Golput: ' + fmt(pt.golput) + '</span></div>' +
+      ' &bull; No 3: ' + fmt(pt.c[2]) + ' &bull; Golput: ' + fmt(pt.golput) +
+      ' &bull; Belum: ' + fmt(pt.belum) + '</span></div>' +
       '<div class="booths">';
     tp.caps.forEach(function (cap, i) {
+      boothSeq++;
       var bilik = i + 1;
       var key = boothKey(tp.id, bilik);
       var d = state.drafts[key];
@@ -427,7 +489,9 @@ function renderInputs() {
         : (JSON.stringify(saved) === JSON.stringify(d)
             ? '<span class="status filled">✓ Terisi</span>'
             : '<span class="status dirty">Diubah — belum disimpan</span>');
-      html += '<div class="booth' + (over ? " over" : "") + '" data-booth="' + key + '">' +
+      var boothCls = "booth" + (over ? " over" : "") + (firstRender ? " booth-enter" : "");
+      var boothStyle = firstRender ? ' style="animation-delay:' + (boothSeq * 60) + 'ms"' : "";
+      html += '<div class="' + boothCls + '" data-booth="' + key + '"' + boothStyle + '>' +
         '<div class="booth-top"><strong>Bilik ' + bilik + '</strong>' + status + '</div>';
       var labels = ["Suara No 1", "Suara No 2", "Suara No 3", "Golput"];
       labels.forEach(function (label, j) {
@@ -438,8 +502,10 @@ function renderInputs() {
           '<input type="number" min="0" step="1" inputmode="numeric" value="' + d[j] + '"' +
           ' data-key="' + key + '" data-idx="' + j + '" aria-label="TPS ' + tp.id + ' Bilik ' + bilik + ' ' + label + '"></div>';
       });
+      var nyoblos = d[0] + d[1] + d[2];
       html += '<div class="booth-foot"><span class="subtotal">Subtotal: <b>' + fmt(total) + '</b> / maks ' + fmt(cap) + '</span>' +
         '<button class="btn btn-red btn-small" data-save="' + key + '">💾 Simpan</button></div>' +
+        '<div class="booth-stats">DPT: <b>' + fmt(cap) + '</b> &bull; Nyoblos: <b>' + fmt(nyoblos) + '</b> &bull; Golput: <b>' + fmt(d[3]) + '</b> &bull; <span class="belum">Belum memilih: <b>' + fmt(Math.max(0, cap - total)) + '</b></span></div>' +
         '<div class="warn">⚠️ Total bilik (' + fmt(total) + ') melebihi DPT bilik (' + fmt(cap) + '). Kurangi angkanya — bilik ini tidak bisa disimpan.</div>' +
         '</div>';
     });
@@ -455,7 +521,8 @@ function renderRecap() {
   TPS_LIST.forEach(function (tp) {
     var pt = t.perTps[tp.id];
     html += '<tr><td><b>TPS ' + tp.id + '</b></td><td>' + fmt(pt.c[0]) + '</td><td>' + fmt(pt.c[1]) +
-      '</td><td>' + fmt(pt.c[2]) + '</td><td>' + fmt(pt.golput) + '</td><td><b>' + fmt(pt.total) +
+      '</td><td>' + fmt(pt.c[2]) + '</td><td>' + fmt(pt.golput) + '</td><td>' + fmt(pt.nyoblos) +
+      '</td><td>' + fmt(pt.belum) + '</td><td><b>' + fmt(pt.total) +
       '</b></td><td>' + fmt(tp.dpt) + '</td></tr>';
   });
   $("recapBody").innerHTML = html;
@@ -463,10 +530,12 @@ function renderRecap() {
   $("ft2").textContent = fmt(t.c[1]);
   $("ft3").textContent = fmt(t.c[2]);
   $("ftG").textContent = fmt(t.golput);
+  $("ftN").textContent = fmt(t.nyoblos);
+  $("ftB").textContent = fmt(t.belum);
   $("ftT").textContent = fmt(t.masuk);
 }
 
-function renderAll() { renderBoard(); renderInputs(); renderRecap(); }
+function renderAll() { renderBoard(); renderInputs(); renderRecap(); firstRender = false; }
 
 /* ================= INPUT HANDLERS ================= */
 function cleanInt(v) {
@@ -490,6 +559,11 @@ document.addEventListener("input", function (e) {
       if (st) st.textContent = fmt(total);
       var w = booth.querySelector(".warn");
       if (w) w.textContent = '⚠️ Total bilik (' + fmt(total) + ') melebihi DPT bilik (' + fmt(cap) + '). Kurangi angkanya — bilik ini tidak bisa disimpan.';
+      var bs = booth.querySelector(".booth-stats");
+      if (bs) {
+        var ny = state.drafts[key][0] + state.drafts[key][1] + state.drafts[key][2];
+        bs.innerHTML = 'DPT: <b>' + fmt(cap) + '</b> &bull; Nyoblos: <b>' + fmt(ny) + '</b> &bull; Golput: <b>' + fmt(state.drafts[key][3]) + '</b> &bull; <span class="belum">Belum memilih: <b>' + fmt(Math.max(0, cap - total)) + '</b></span>';
+      }
       // status berubah jadi "diubah" bila beda dari tersimpan
       var saved = state.results[key];
       var top = booth.querySelector(".booth-top .status");
@@ -504,7 +578,8 @@ document.addEventListener("input", function (e) {
         var pt = totals().perTps[tp];
         head.innerHTML = 'DPT ' + fmt(TPS_LIST[tp - 1].dpt) + ' &bull; Masuk: ' + fmt(pt.total) +
           ' &bull; No 1: ' + fmt(pt.c[0]) + ' &bull; No 2: ' + fmt(pt.c[1]) +
-          ' &bull; No 3: ' + fmt(pt.c[2]) + ' &bull; Golput: ' + fmt(pt.golput);
+          ' &bull; No 3: ' + fmt(pt.c[2]) + ' &bull; Golput: ' + fmt(pt.golput) +
+          ' &bull; Belum: ' + fmt(pt.belum);
       }
     }
   }
@@ -596,6 +671,107 @@ function stopPetals() {
   if (petalTimer) { clearInterval(petalTimer); petalTimer = null; }
   $("petals").innerHTML = "";
 }
+/* ================= PERAYAAN: KEMBANG API + CONFETTI + SPARKLE ================= */
+var fwRAF = null;
+function startFireworks() {
+  var cv = $("fireworks");
+  if (!cv) return;
+  var ctx = null;
+  try { ctx = cv.getContext("2d"); } catch (e) { ctx = null; }
+  if (!ctx || typeof cv.getBoundingClientRect !== "function") return;
+  var rect = cv.getBoundingClientRect();
+  cv.width = rect.width || 800;
+  cv.height = rect.height || 600;
+  var rockets = [], parts = [];
+  var colors = ["#f59e0b", "#ef4444", "#fbbf24", "#f472b6", "#ffffff", "#fca5a5"];
+  function launch() {
+    rockets.push({ x: Math.random() * cv.width, y: cv.height, vy: -(7 + Math.random() * 4), vx: (Math.random() - 0.5) * 2, color: colors[Math.floor(Math.random() * colors.length)] });
+  }
+  function burst(x, y, color) {
+    for (var i = 0; i < 60; i++) {
+      var a = Math.random() * Math.PI * 2, sp = 1 + Math.random() * 4;
+      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 1, decay: 0.012 + Math.random() * 0.02, color: color, size: 2 + Math.random() * 2 });
+    }
+  }
+  var frame = 0;
+  function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    frame++;
+    if (frame % 45 === 0) launch();
+    for (var i = rockets.length - 1; i >= 0; i--) {
+      var r = rockets[i];
+      r.x += r.vx; r.y += r.vy; r.vy += 0.08;
+      ctx.fillStyle = r.color;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 3, 0, Math.PI * 2); ctx.fill();
+      if (r.vy >= -0.5 || r.y < cv.height * 0.25) { burst(r.x, r.y, r.color); rockets.splice(i, 1); }
+    }
+    for (var j = parts.length - 1; j >= 0; j--) {
+      var p = parts[j];
+      p.x += p.vx; p.y += p.vy; p.vy += 0.03; p.vx *= 0.99; p.life -= p.decay;
+      if (p.life <= 0) { parts.splice(j, 1); continue; }
+      ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x, p.y, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+    fwRAF = setTimeout(tick, 16);
+  }
+  fwRAF = setTimeout(tick, 16);
+}
+function stopFireworks() {
+  if (fwRAF != null) { clearTimeout(fwRAF); fwRAF = null; }
+  var cv = $("fireworks");
+  if (cv) {
+    try {
+      var ctx = cv.getContext("2d");
+      if (ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+    } catch (e) { /* abaikan */ }
+  }
+}
+function makeConfetti(container) {
+  var c = document.createElement("div");
+  c.className = "confetti";
+  var size = 8 + Math.random() * 10;
+  var colors = ["#f59e0b", "#ef4444", "#f472b6", "#34d399", "#60a5fa", "#fde68a", "#ffffff"];
+  c.style.left = Math.random() * 100 + "vw";
+  c.style.width = size + "px";
+  c.style.height = size * 0.6 + "px";
+  c.style.background = colors[Math.floor(Math.random() * colors.length)];
+  c.style.animationDuration = (3.5 + Math.random() * 4) + "s";
+  c.style.animationDelay = (Math.random() * 2) + "s";
+  container.appendChild(c);
+  setTimeout(function () { c.remove(); }, 10000);
+}
+var confettiTimer = null;
+function startConfetti() {
+  var c = $("confetti");
+  if (!c) return;
+  c.innerHTML = "";
+  for (var i = 0; i < 40; i++) makeConfetti(c);
+  if (confettiTimer) clearInterval(confettiTimer);
+  confettiTimer = setInterval(function () { makeConfetti(c); }, 300);
+}
+function stopConfetti() {
+  if (confettiTimer) { clearInterval(confettiTimer); confettiTimer = null; }
+  var c = $("confetti");
+  if (c) c.innerHTML = "";
+}
+function addSparkles() {
+  var box = $("winnerBox");
+  if (!box || typeof box.querySelector !== "function") return;
+  var photo = box.querySelector(".winner-photo");
+  if (!photo) return;
+  for (var i = 0; i < 10; i++) {
+    var s = document.createElement("span");
+    s.className = "sparkle";
+    s.textContent = "✦";
+    s.style.fontSize = (14 + Math.random() * 18) + "px";
+    s.style.left = (8 + Math.random() * 84) + "%";
+    s.style.top = (4 + Math.random() * 60) + "%";
+    s.style.animationDelay = (Math.random() * 1.2) + "s";
+    box.appendChild(s);
+  }
+}
 function showWinner() {
   var t = totals();
   var w = winner();
@@ -611,6 +787,7 @@ function showWinner() {
       '<div class="winner-meta">Nomor Urut ' + cand.no + ' &bull; ' + fmt(votes) + ' suara &bull; ' +
         pct.toFixed(1).replace(".", ",") + '% dari suara masuk</div>' +
       '<div class="winner-meta">Total suara masuk: ' + fmt(t.masuk) + ' dari DPT 5.766 &bull; Golput: ' + fmt(t.golput) + '</div>' +
+      '<div class="winner-summary">DPT 5.766 &bull; Nyoblos: ' + fmt(t.nyoblos) + ' &bull; Golput: ' + fmt(t.golput) + ' &bull; Belum memilih: ' + fmt(t.belum) + '</div>' +
       '<div class="actions">' +
         '<button class="btn btn-gold" id="closeWinner">Tutup</button>' +
         '<button class="btn btn-ghost" id="backCounting">↩ Kembali ke Penghitungan</button>' +
@@ -623,6 +800,7 @@ function showWinner() {
       '<div class="crown">🤝</div>' +
       '<h2>HASIL IMBANG!</h2>' +
       '<p>Dua calon atau lebih memperoleh suara tertinggi yang sama:</p>' + rows +
+      '<div class="winner-summary">DPT 5.766 &bull; Nyoblos: ' + fmt(t.nyoblos) + ' &bull; Golput: ' + fmt(t.golput) + ' &bull; Belum memilih: ' + fmt(t.belum) + '</div>' +
       '<div class="actions">' +
         '<button class="btn btn-gold" id="closeWinner">Tutup</button>' +
         '<button class="btn btn-ghost" id="backCounting">↩ Kembali ke Penghitungan</button>' +
@@ -630,12 +808,17 @@ function showWinner() {
   }
   $("overlay").classList.add("show");
   startPetals();
-  $("closeWinner").onclick = function () { $("overlay").classList.remove("show"); stopPetals(); };
+  startConfetti();
+  startFireworks();
+  addSparkles();
+  $("closeWinner").onclick = function () { $("overlay").classList.remove("show"); stopPetals(); stopConfetti(); stopFireworks(); };
   $("backCounting").onclick = function () {
     state.announced = false;
     saveState();
     $("overlay").classList.remove("show");
     stopPetals();
+    stopConfetti();
+    stopFireworks();
     renderAll();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -664,6 +847,29 @@ $("resetBtn").addEventListener("click", function () {
   renderAll();
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
+
+/* ================= 3D TILT KARTU CALON ================= */
+(function () {
+  var wrap = $("cards");
+  if (!wrap || typeof wrap.addEventListener !== "function") return;
+  wrap.addEventListener("pointermove", function (e) {
+    var card = (e.target && e.target.closest) ? e.target.closest(".card") : null;
+    if (!card || typeof card.getBoundingClientRect !== "function") return;
+    var r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    var px = (e.clientX - r.left) / r.width - 0.5;
+    var py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = "perspective(900px) rotateY(" + (px * 10).toFixed(1) + "deg) rotateX(" + (-py * 8).toFixed(1) + "deg) translateY(-4px)";
+  });
+  wrap.addEventListener("pointerout", function (e) {
+    var card = (e.target && e.target.closest) ? e.target.closest(".card") : null;
+    if (card && (!e.relatedTarget || (typeof card.contains === "function" && !card.contains(e.relatedTarget)))) card.style.transform = "";
+  });
+  wrap.addEventListener("pointerleave", function () {
+    var cards = (typeof wrap.querySelectorAll === "function") ? wrap.querySelectorAll(".card") : [];
+    for (var i = 0; i < cards.length; i++) cards[i].style.transform = "";
+  });
+})();
 
 /* ================= INIT ================= */
 loadState();

@@ -31,16 +31,21 @@ Ganti lewat tombol **📷 Ganti Foto** di kartu masing-masing calon — foto ter
    TPS 1 (5 bilik, DPT 2.266), TPS 2 (3 bilik, DPT 1.342), TPS 3 (5 bilik, DPT 2.158).
    Tiap bilik diisi 4 angka: Suara No 1, Suara No 2, Suara No 3, dan Golput.
    Begitu diketik, subtotal bilik dan papan hasil di atas langsung berubah.
+   Tiap kartu bilik menampilkan DPT-nya, dan otomatis menghitung: Nyoblos
+   (No 1 + No 2 + No 3), Golput, dan Belum Memilih (DPT − Nyoblos − Golput).
+   Angka yang sama juga tampil per TPS, di rekap, dan di total keseluruhan.
 2. **Simpan per bilik** — tekan tombol **💾 Simpan** di kartu bilik.
    Bilik berubah status menjadi **✓ Terisi** dan dihitung ke progres (x / 13).
    Kalau total bilik melebihi DPT bilik itu, muncul peringatan dan bilik tidak bisa disimpan.
 3. **Pantau papan live** — di atas ada total suara masuk vs DPT 5.766, jumlah golput,
-   progres bilik, dan kartu tiap calon (suara, persen, bar). Calon yang unggul
-   mendapat lencana **★ UNGGUL**. Rekap per TPS ada di tabel di bawah form input.
+   jumlah belum memilih, progres bilik, dan kartu tiap calon (suara, persen, bar).
+   Calon yang unggul mendapat lencana **★ UNGGUL**. Rekap per TPS ada di tabel
+   di bawah form input. Kartu calon bisa dimiringkan 3D dengan sentuhan/kursor.
 4. **Umumkan pemenang** — tombol **🎉 Umumkan Pemenang** aktif setelah ke-13 bilik
    terisi dan tersimpan. Setelah konfirmasi, muncul layar perayaan: hanya foto
    pemenang yang tampil besar di tengah dalam bingkai emas, lengkap dengan nama,
-   nomor urut, jumlah suara dan persen, plus animasi kelopak bunga berjatuhan.
+   nomor urut, jumlah suara dan persen, ringkasan DPT / Nyoblos / Golput /
+   Belum Memilih, plus kembang api, confetti, kelopak bunga, dan sparkle.
    Ada tombol **Tutup** dan **↩ Kembali ke Penghitungan** (membatalkan status pengumuman).
 5. **Reset** — tombol **↺ Reset Semua** menghapus seluruh hasil dan foto (dengan konfirmasi dulu).
 
@@ -48,6 +53,6 @@ Ganti lewat tombol **📷 Ganti Foto** di kartu masing-masing calon — foto ter
 
 - Semua angka awal 0 / kosong — tidak ada angka suara bawaan.
 - Batas DPT per bilik: TPS 1 = 452 / 452 / 453 / 453 / 456; TPS 2 = 447 / 447 / 448;
-  TPS 3 = 431 / 431 / 432 / 432 / 432.
+  TPS 3 = 431 / 431 / 431 / 431 / 434. Total DPT 5.766.
 - Data hanya tersimpan di browser perangkat yang dipakai mengisi — kalau dibuka
   dari perangkat/browser lain, datanya mulai dari nol lagi.
