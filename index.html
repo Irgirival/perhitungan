@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Perhitungan Suara — Pilkades Kasomalang Kulon 2026</title>
+<style>
+  :root{
+    --red:#b91c1c; --red-dark:#7f1d1d; --red-bright:#dc2626;
+    --gold:#f59e0b; --gold-dark:#b45309;
+    --ink:#1f2937; --muted:#6b7280; --line:#e5e7eb;
+    --bg:#fef2f2; --card:#ffffff; --green:#15803d; --green-bg:#dcfce7;
+    --amber:#b45309; --amber-bg:#fef3c7;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5;
+  }
+  header{
+    background:linear-gradient(135deg,var(--red-dark),var(--red) 55%,var(--red-bright));
+    color:#fff; text-align:center; padding:28px 16px 24px;
+    border-bottom:5px solid var(--gold);
+  }
+  header h1{font-size:clamp(1.4rem,4.5vw,2.2rem); letter-spacing:.5px;}
+  header p{opacity:.95; margin-top:4px; font-size:clamp(.85rem,2.5vw,1.05rem);}
+  .wrap{max-width:1100px; margin:0 auto; padding:16px;}
+  section{margin-bottom:28px;}
+  h2{font-size:1.15rem; color:var(--red-dark); margin-bottom:12px;
+     padding-bottom:6px; border-bottom:2px solid var(--red); display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
+  h2 .sub{font-size:.85rem; color:var(--muted); font-weight:400;}
+
+  /* ---------- ringkasan ---------- */
+  .summary{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-bottom:16px;}
+  .stat{background:var(--card); border:1px solid var(--line); border-radius:12px;
+        padding:14px; text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .stat .num{font-size:clamp(1.5rem,5vw,2.1rem); font-weight:800; color:var(--red-dark); font-variant-numeric:tabular-nums;}
+  .stat .lbl{font-size:.8rem; color:var(--muted); margin-top:2px;}
+  .progress{height:12px; background:#fee2e2; border-radius:999px; overflow:hidden; margin-top:8px;}
+  .progress > div{height:100%; background:linear-gradient(90deg,var(--red),var(--gold)); width:0%;
+                  transition:width .5s ease;}
+
+  /* ---------- kartu calon ---------- */
+  .cards{display:grid; grid-template-columns:repeat(3,1fr); gap:14px;}
+  .card{background:var(--card); border:2px solid var(--line); border-radius:16px; overflow:hidden;
+        box-shadow:0 2px 8px rgba(0,0,0,.07); position:relative; transition:border-color .3s, transform .3s;}
+  .card.leading{border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,158,11,.35), 0 4px 14px rgba(0,0,0,.12);}
+  .badge{position:absolute; top:10px; right:10px; z-index:2; background:var(--gold); color:#fff;
+         font-weight:800; font-size:.75rem; letter-spacing:1px; padding:5px 10px; border-radius:999px;
+         box-shadow:0 2px 6px rgba(0,0,0,.25);}
+  .badge.tie{background:#6b7280;}
+  .photo{width:100%; aspect-ratio:4/5; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         background:linear-gradient(160deg,#dc2626,#991b1b 70%); color:#fff; position:relative; overflow:hidden;}
+  .photo img{width:100%; height:100%; object-fit:cover; object-position:top; display:block;}
+  .photo .ph-no{font-size:clamp(3.2rem,12vw,5.5rem); font-weight:900; line-height:1; text-shadow:0 3px 10px rgba(0,0,0,.35);}
+  .photo .ph-init{font-size:clamp(1rem,3vw,1.4rem); font-weight:700; letter-spacing:3px; margin-top:6px; opacity:.95;}
+  .photo .ph-note{font-size:.7rem; opacity:.8; margin-top:10px;}
+  .card-body{padding:14px; text-align:center;}
+  .card-body .no{font-size:.8rem; font-weight:700; color:var(--red); letter-spacing:1px;}
+  .card-body h3{font-size:clamp(1rem,3vw,1.25rem); margin:4px 0 8px; min-height:2.4em; display:flex; align-items:center; justify-content:center;}
+  .votes{font-size:clamp(1.8rem,6vw,2.5rem); font-weight:900; color:var(--red-dark); font-variant-numeric:tabular-nums; line-height:1;}
+  .pct{font-size:1rem; font-weight:700; color:var(--muted); margin-top:2px; font-variant-numeric:tabular-nums;}
+  .bar{height:12px; background:#fee2e2; border-radius:999px; overflow:hidden; margin-top:10px;}
+  .bar > div{height:100%; background:linear-gradient(90deg,var(--red),var(--red-bright)); width:0%;
+             transition:width .6s ease;}
+  .card.leading .bar > div{background:linear-gradient(90deg,var(--gold-dark),var(--gold));}
+  .change-photo{margin-top:10px;}
+  .btn{display:inline-block; border:none; cursor:pointer; font:inherit; font-weight:700;
+       border-radius:10px; padding:9px 16px; transition:filter .15s, transform .05s;}
+  .btn:active{transform:scale(.97);}
+  .btn-red{background:var(--red); color:#fff;}
+  .btn-red:hover{filter:brightness(1.1);}
+  .btn-gold{background:var(--gold); color:#fff; font-size:1.05rem; padding:12px 26px;}
+  .btn-gold:hover{filter:brightness(1.05);}
+  .btn-ghost{background:#fff; color:var(--red-dark); border:1.5px solid var(--red);}
+  .btn-small{padding:5px 10px; font-size:.8rem; border-radius:8px;}
+  .btn:disabled{background:#d1d5db; color:#6b7280; cursor:not-allowed;}
+  .btn-danger{background:#fff; color:var(--red); border:1.5px solid var(--red);}
+
+  /* ---------- input bilik ---------- */
+  .tps-block{margin-bottom:20px;}
+  .tps-head{display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px;
+            background:var(--red-dark); color:#fff; border-radius:10px 10px 0 0; padding:10px 14px;}
+  .tps-head strong{font-size:1.05rem;}
+  .tps-head span{font-size:.85rem; opacity:.9; font-variant-numeric:tabular-nums;}
+  .booths{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px;
+          border:1px solid var(--line); border-top:none; border-radius:0 0 10px 10px; padding:12px; background:#fff;}
+  .booth{border:1.5px solid var(--line); border-radius:12px; padding:12px; background:#fffdf7;}
+  .booth.over{border-color:var(--red-bright); background:#fef2f2;}
+  .booth-top{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;}
+  .booth-top strong{font-size:1rem;}
+  .status{font-size:.75rem; font-weight:700; padding:4px 9px; border-radius:999px; background:#e5e7eb; color:#4b5563;}
+  .status.filled{background:var(--green-bg); color:var(--green);}
+  .status.dirty{background:var(--amber-bg); color:var(--amber);}
+  .field{display:grid; grid-template-columns:1fr 110px; align-items:center; gap:8px; margin-bottom:8px;}
+  .field label{font-size:.92rem; display:flex; align-items:center; gap:8px;}
+  .mini-photo{width:30px; height:30px; border-radius:50%; flex:none; display:inline-flex; align-items:center; justify-content:center;
+              background:linear-gradient(160deg,#dc2626,#991b1b); color:#fff; font-size:.68rem; font-weight:800; overflow:hidden;}
+  .mini-photo img{width:100%; height:100%; object-fit:cover; display:block;}
+  .field input{width:100%; padding:8px 10px; font:inherit; font-size:1.05rem; font-weight:700; text-align:right;
+               border:1.5px solid #d1d5db; border-radius:8px; font-variant-numeric:tabular-nums;}
+  .field input:focus{outline:2px solid var(--red); border-color:var(--red);}
+  .booth-foot{display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap;}
+  .subtotal{font-size:.95rem; font-variant-numeric:tabular-nums;}
+  .subtotal b{color:var(--red-dark);}
+  .warn{display:none; color:var(--red-bright); font-size:.82rem; font-weight:700; margin-top:8px;}
+  .booth.over .warn{display:block;}
+
+  /* ---------- rekap ---------- */
+  table{width:100%; border-collapse:collapse; background:#fff; border-radius:12px; overflow:hidden;
+        box-shadow:0 1px 3px rgba(0,0,0,.06); font-variant-numeric:tabular-nums;}
+  th,td{padding:10px 12px; text-align:right; border-bottom:1px solid var(--line);}
+  th:first-child, td:first-child{text-align:left;}
+  thead th{background:var(--red-dark); color:#fff; font-size:.85rem;}
+  tbody tr:last-child td{border-bottom:none;}
+  tfoot td{font-weight:800; background:#fef3c7; border-top:2px solid var(--gold);}
+  .table-scroll{overflow-x:auto;}
+
+  /* ---------- pemenang ---------- */
+  .announce{text-align:center; background:#fff; border:2px dashed var(--gold); border-radius:16px; padding:22px 16px;}
+  .announce p{color:var(--muted); margin:6px 0 14px;}
+  .winner-banner{display:none; background:var(--green-bg); border:1.5px solid var(--green); color:var(--green);
+                 border-radius:12px; padding:12px 16px; margin-bottom:16px; font-weight:700; text-align:center;}
+  .winner-banner.show{display:block;}
+  .winner-banner button{margin-left:10px;}
+
+  .overlay{position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center;
+           background:radial-gradient(circle at 50% 30%, #7f1d1d, #450a0a 75%); overflow:hidden; padding:20px;}
+  .overlay.show{display:flex;}
+  .petal{position:absolute; top:-40px; pointer-events:none; animation:fall linear forwards;}
+  @keyframes fall{
+    0%{transform:translateY(-5vh) rotate(0deg); opacity:1;}
+    100%{transform:translateY(110vh) rotate(720deg); opacity:.85;}
+  }
+  .winner-box{position:relative; z-index:2; text-align:center; color:#fff; max-width:520px; width:100%;
+              animation:pop .7s cubic-bezier(.2,1.4,.4,1) both;}
+  @keyframes pop{0%{transform:scale(.6); opacity:0;} 100%{transform:scale(1); opacity:1;}}
+  .winner-box .crown{font-size:clamp(2.2rem,8vw,3.4rem);}
+  .winner-box h2{color:var(--gold); border:none; justify-content:center; font-size:clamp(1.5rem,6vw,2.4rem); margin:6px 0 14px;}
+  .winner-photo{width:min(300px,72vw); aspect-ratio:4/5; margin:0 auto; border-radius:20px; overflow:hidden;
+                border:6px solid var(--gold); box-shadow:0 0 0 4px #fff, 0 0 60px rgba(245,158,11,.8);
+                background:linear-gradient(160deg,#dc2626,#991b1b); display:flex; flex-direction:column;
+                align-items:center; justify-content:center; color:#fff;}
+  .winner-photo img{width:100%; height:100%; object-fit:cover; object-position:top; display:block;}
+  .winner-photo .ph-no{font-size:5rem; font-weight:900; line-height:1;}
+  .winner-photo .ph-init{font-size:1.3rem; font-weight:700; letter-spacing:3px; margin-top:6px;}
+  .winner-name{font-size:clamp(1.4rem,5vw,2rem); font-weight:900; margin-top:16px; letter-spacing:.5px;}
+  .winner-meta{font-size:clamp(1rem,3.5vw,1.2rem); margin-top:6px; opacity:.95; font-variant-numeric:tabular-nums;}
+  .winner-box .actions{margin-top:22px; display:flex; gap:10px; justify-content:center; flex-wrap:wrap;}
+  .winner-box .btn-ghost{background:transparent; color:#fff; border-color:#fff;}
+  .tie-list{margin-top:10px; font-size:1.05rem;}
+
+  footer{text-align:center; color:var(--muted); font-size:.82rem; padding:8px 16px 28px;}
+  @media (max-width:640px){
+    .summary{grid-template-columns:1fr 1fr;}
+    .summary .stat:last-child{grid-column:1 / -1;}
+    .cards{grid-template-columns:1fr; max-width:420px; margin:0 auto;}
+    .field{grid-template-columns:1fr 96px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗳️ PERHITUNGAN SUARA PILKADES</h1>
+  <p>Desa Kasomalang Kulon &bull; Pemilihan Kepala Desa 2026 &bull; E-Voting</p>
+</header>
+
+<div class="wrap">
+
+  <!-- Banner pemenang sudah diumumkan -->
+  <div id="winnerBanner" class="winner-banner"></div>
+
+  <!-- ============ PAPAN LIVE ============ -->
+  <section id="board">
+    <h2>📊 Papan Hasil Live <span class="sub">— update otomatis setiap kali hasil bilik disimpan</span></h2>
+
+    <div class="summary">
+      <div class="stat">
+        <div class="num" id="totalMasuk">0</div>
+        <div class="lbl">Suara masuk (dari DPT 5.766)</div>
+        <div class="progress"><div id="partBar"></div></div>
+      </div>
+      <div class="stat">
+        <div class="num" id="totalGolput">0</div>
+        <div class="lbl">Golput</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="filledCount">0 / 13</div>
+        <div class="lbl">Bilik sudah terisi</div>
+        <div class="progress"><div id="fillBar"></div></div>
+      </div>
+    </div>
+
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- ============ INPUT PER BILIK ============ -->
+  <section id="inputSection">
+    <h2>✏️ Input Hasil Bilik <span class="sub">— isi per bilik, tekan Simpan, papan di atas langsung berubah</span></h2>
+    <div id="tpsContainer"></div>
+  </section>
+
+  <!-- ============ REKAP PER TPS ============ -->
+  <section id="recap">
+    <h2>🧾 Rekap per TPS</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>TPS</th><th>No 1</th><th>No 2</th><th>No 3</th><th>Golput</th><th>Total Masuk</th><th>DPT</th></tr>
+        </thead>
+        <tbody id="recapBody"></tbody>
+        <tfoot>
+          <tr><td>TOTAL</td><td id="ft1">0</td><td id="ft2">0</td><td id="ft3">0</td><td id="ftG">0</td><td id="ftT">0</td><td>5.766</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- ============ PENGUMUMAN PEMENANG ============ -->
+  <section id="announceSection">
+    <div class="announce">
+      <h2 style="justify-content:center; border:none; margin-bottom:0;">🏆 Pengumuman Pemenang</h2>
+      <p id="announceHint">Tombol aktif setelah ke-13 bilik terisi dan tersimpan.</p>
+      <button id="announceBtn" class="btn btn-gold" disabled>🎉 Umumkan Pemenang</button>
+    </div>
+    <div style="text-align:center; margin-top:16px;">
+      <button id="resetBtn" class="btn btn-danger">↺ Reset Semua</button>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  Perhitungan Suara Pilkades Kasomalang Kulon 2026 &bull; Data tersimpan otomatis di perangkat ini (localStorage) &bull; Angka awal semua 0
+</footer>
+
+<!-- ============ OVERLAY PEMENANG ============ -->
+<div id="overlay" class="overlay" role="dialog" aria-modal="true">
+  <div id="petals"></div>
+  <div class="winner-box" id="winnerBox"></div>
+</div>
+
+<input type="file" id="photoInput" accept="image/*" hidden>
+
+<script>
+"use strict";
+
+/* ================= DATA ================= */
+var CANDIDATES = [
+  { no: 1, name: "USEP UJU TARJUDIN",  initials: "UT" },
+  { no: 2, name: "SANSAN SUMARSANA",   initials: "SS" },
+  { no: 3, name: "MAMAN",              initials: "M"  }
+];
+var TPS_LIST = [
+  { id: 1, dpt: 2266, caps: [452, 452, 453, 453, 456] },
+  { id: 2, dpt: 1342, caps: [447, 447, 448] },
+  { id: 3, dpt: 2158, caps: [431, 431, 432, 432, 432] }
+];
+var TOTAL_DPT = 5766;
+var STORAGE_KEY = "perhitungan-pilkades-kasomalang-kulon-2026-v1";
+
+/* ================= STATE ================= */
+function emptyResults() {
+  var r = {};
+  TPS_LIST.forEach(function (t) {
+    t.caps.forEach(function (_, i) { r[t.id + "-" + (i + 1)] = null; });
+  });
+  return r;
+}
+function emptyDrafts() {
+  var d = {};
+  TPS_LIST.forEach(function (t) {
+    t.caps.forEach(function (_, i) { d[t.id + "-" + (i + 1)] = [0, 0, 0, 0]; });
+  });
+  return d;
+}
+var state = { results: emptyResults(), drafts: emptyDrafts(), photos: {}, announced: false };
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* penyimpanan penuh / tidak tersedia */ }
+}
+function loadState() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    var s = JSON.parse(raw);
+    if (s && s.results) {
+      Object.keys(state.results).forEach(function (k) {
+        if (s.results[k]) state.results[k] = s.results[k];
+      });
+    }
+    if (s && s.photos) state.photos = s.photos;
+    if (s && s.announced) state.announced = true;
+    // draft mengikuti hasil tersimpan
+    Object.keys(state.results).forEach(function (k) {
+      if (state.results[k]) state.drafts[k] = state.results[k].slice();
+    });
+  } catch (e) { /* data rusak: mulai dari nol */ }
+}
+
+/* ================= HELPERS ================= */
+function $(id) { return document.getElementById(id); }
+function fmt(n) { return (n || 0).toLocaleString("id-ID"); }
+function boothKey(tps, bilik) { return tps + "-" + bilik; }
+function capOf(tps, bilik) {
+  var t = TPS_LIST[tps - 1];
+  return t.caps[bilik - 1];
+}
+function draftTotal(key) {
+  return state.drafts[key].reduce(function (a, b) { return a + (b || 0); }, 0);
+}
+function filledCount() {
+  var n = 0;
+  Object.keys(state.results).forEach(function (k) { if (state.results[k]) n++; });
+  return n;
+}
+/* Total papan: pakai draft (live saat mengetik) agar papan bergerak seketika. */
+function totals() {
+  var t = { c: [0, 0, 0], golput: 0, perTps: {} };
+  TPS_LIST.forEach(function (tp) {
+    var pt = { c: [0, 0, 0], golput: 0, total: 0 };
+    tp.caps.forEach(function (_, i) {
+      var d = state.drafts[boothKey(tp.id, i + 1)];
+      pt.c[0] += d[0]; pt.c[1] += d[1]; pt.c[2] += d[2]; pt.golput += d[3];
+    });
+    pt.total = pt.c[0] + pt.c[1] + pt.c[2] + pt.golput;
+    t.c[0] += pt.c[0]; t.c[1] += pt.c[1]; t.c[2] += pt.c[2]; t.golput += pt.golput;
+    t.perTps[tp.id] = pt;
+  });
+  t.masuk = t.c[0] + t.c[1] + t.c[2] + t.golput;
+  return t;
+}
+function photoHTML(cand, mode) {
+  var src = state.photos[cand.no];
+  if (src) return '<img src="' + src + '" alt="Foto ' + cand.name + '">';
+  if (mode === "mini") return cand.initials;
+  return '<div class="ph-no">' + cand.no + '</div>' +
+         '<div class="ph-init">' + cand.initials + '</div>' +
+         '<div class="ph-note">Foto menyusul — klik "Ganti Foto"</div>';
+}
+function escapeHtml(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+/* ================= RENDER: PAPAN ================= */
+function renderBoard() {
+  var t = totals();
+  $("totalMasuk").textContent = fmt(t.masuk);
+  $("totalGolput").textContent = fmt(t.golput);
+  var f = filledCount();
+  $("filledCount").textContent = f + " / 13";
+  $("partBar").style.width = Math.min(100, (t.masuk / TOTAL_DPT) * 100) + "%";
+  $("fillBar").style.width = (f / 13 * 100) + "%";
+
+  var maxVotes = Math.max(t.c[0], t.c[1], t.c[2]);
+  var leaders = [];
+  if (t.masuk > 0 && maxVotes > 0) {
+    t.c.forEach(function (v, i) { if (v === maxVotes) leaders.push(i); });
+  }
+  var html = "";
+  CANDIDATES.forEach(function (cand, i) {
+    var v = t.c[i];
+    var pct = t.masuk > 0 ? (v / t.masuk * 100) : 0;
+    var isLeader = leaders.indexOf(i) !== -1;
+    var badge = "";
+    if (isLeader) badge = leaders.length > 1
+      ? '<span class="badge tie">IMBANG</span>'
+      : '<span class="badge">★ UNGGUL</span>';
+    html += '<article class="card' + (isLeader ? " leading" : "") + '">' + badge +
+      '<div class="photo">' + photoHTML(cand) + '</div>' +
+      '<div class="card-body">' +
+        '<div class="no">NOMOR URUT ' + cand.no + '</div>' +
+        '<h3>' + escapeHtml(cand.name) + '</h3>' +
+        '<div class="votes">' + fmt(v) + '</div>' +
+        '<div class="pct">' + pct.toFixed(1).replace(".", ",") + '% dari suara masuk</div>' +
+        '<div class="bar"><div style="width:' + pct.toFixed(1) + '%"></div></div>' +
+        '<div class="change-photo">' +
+          '<button class="btn btn-ghost btn-small" data-photo="' + cand.no + '">📷 Ganti Foto</button> ' +
+          (state.photos[cand.no] ? '<button class="btn btn-ghost btn-small" data-delphoto="' + cand.no + '">Hapus Foto</button>' : '') +
+        '</div>' +
+      '</div></article>';
+  });
+  $("cards").innerHTML = html;
+
+  // banner pemenang
+  var banner = $("winnerBanner");
+  if (state.announced && t.masuk > 0) {
+    var w = winner();
+    banner.classList.add("show");
+    banner.innerHTML = '🏆 Pemenang sudah diumumkan: <b>' + escapeHtml(w[0].name) + '</b> (No Urut ' + w[0].no + ')' +
+      ' <button class="btn btn-red btn-small" id="showWinnerBtn">Lihat Lagi</button>';
+    var b = $("showWinnerBtn");
+    if (b) b.onclick = showWinner;
+  } else {
+    banner.classList.remove("show");
+    banner.innerHTML = "";
+  }
+  renderAnnounceBtn();
+}
+
+function renderAnnounceBtn() {
+  var f = filledCount();
+  var btn = $("announceBtn");
+  btn.disabled = f < 13;
+  $("announceHint").textContent = f < 13
+    ? "Tombol aktif setelah ke-13 bilik terisi dan tersimpan. Saat ini: " + f + " / 13 bilik."
+    : "Semua 13 bilik sudah terisi. Siap mengumumkan pemenang!";
+}
+
+/* ================= RENDER: INPUT BILIK ================= */
+function renderInputs() {
+  var html = "";
+  TPS_LIST.forEach(function (tp) {
+    var pt = totals().perTps[tp.id];
+    html += '<div class="tps-block"><div class="tps-head"><strong>TPS ' + tp.id + '</strong>' +
+      '<span>DPT ' + fmt(tp.dpt) + ' &bull; Masuk: ' + fmt(pt.total) +
+      ' &bull; No 1: ' + fmt(pt.c[0]) + ' &bull; No 2: ' + fmt(pt.c[1]) +
+      ' &bull; No 3: ' + fmt(pt.c[2]) + ' &bull; Golput: ' + fmt(pt.golput) + '</span></div>' +
+      '<div class="booths">';
+    tp.caps.forEach(function (cap, i) {
+      var bilik = i + 1;
+      var key = boothKey(tp.id, bilik);
+      var d = state.drafts[key];
+      var saved = state.results[key];
+      var total = draftTotal(key);
+      var over = total > cap;
+      var status = !saved ? '<span class="status">Belum terisi</span>'
+        : (JSON.stringify(saved) === JSON.stringify(d)
+            ? '<span class="status filled">✓ Terisi</span>'
+            : '<span class="status dirty">Diubah — belum disimpan</span>');
+      html += '<div class="booth' + (over ? " over" : "") + '" data-booth="' + key + '">' +
+        '<div class="booth-top"><strong>Bilik ' + bilik + '</strong>' + status + '</div>';
+      var labels = ["Suara No 1", "Suara No 2", "Suara No 3", "Golput"];
+      labels.forEach(function (label, j) {
+        var mini = j < 3
+          ? '<span class="mini-photo">' + photoHTML(CANDIDATES[j], "mini") + '</span>'
+          : '<span class="mini-photo" style="background:#6b7280;">–</span>';
+        html += '<div class="field"><label>' + mini + escapeHtml(label) + '</label>' +
+          '<input type="number" min="0" step="1" inputmode="numeric" value="' + d[j] + '"' +
+          ' data-key="' + key + '" data-idx="' + j + '" aria-label="TPS ' + tp.id + ' Bilik ' + bilik + ' ' + label + '"></div>';
+      });
+      html += '<div class="booth-foot"><span class="subtotal">Subtotal: <b>' + fmt(total) + '</b> / maks ' + fmt(cap) + '</span>' +
+        '<button class="btn btn-red btn-small" data-save="' + key + '">💾 Simpan</button></div>' +
+        '<div class="warn">⚠️ Total bilik (' + fmt(total) + ') melebihi DPT bilik (' + fmt(cap) + '). Kurangi angkanya — bilik ini tidak bisa disimpan.</div>' +
+        '</div>';
+    });
+    html += '</div></div>';
+  });
+  $("tpsContainer").innerHTML = html;
+}
+
+/* ================= RENDER: REKAP ================= */
+function renderRecap() {
+  var t = totals();
+  var html = "";
+  TPS_LIST.forEach(function (tp) {
+    var pt = t.perTps[tp.id];
+    html += '<tr><td><b>TPS ' + tp.id + '</b></td><td>' + fmt(pt.c[0]) + '</td><td>' + fmt(pt.c[1]) +
+      '</td><td>' + fmt(pt.c[2]) + '</td><td>' + fmt(pt.golput) + '</td><td><b>' + fmt(pt.total) +
+      '</b></td><td>' + fmt(tp.dpt) + '</td></tr>';
+  });
+  $("recapBody").innerHTML = html;
+  $("ft1").textContent = fmt(t.c[0]);
+  $("ft2").textContent = fmt(t.c[1]);
+  $("ft3").textContent = fmt(t.c[2]);
+  $("ftG").textContent = fmt(t.golput);
+  $("ftT").textContent = fmt(t.masuk);
+}
+
+function renderAll() { renderBoard(); renderInputs(); renderRecap(); }
+
+/* ================= INPUT HANDLERS ================= */
+function cleanInt(v) {
+  var n = Math.floor(Number(v));
+  if (isNaN(n) || n < 0) n = 0;
+  return n;
+}
+document.addEventListener("input", function (e) {
+  var el = e.target;
+  if (el.tagName === "INPUT" && el.dataset.key !== undefined) {
+    var key = el.dataset.key, idx = Number(el.dataset.idx);
+    state.drafts[key][idx] = cleanInt(el.value);
+    renderBoard(); renderRecap();
+    // update subtotal + warning bilik ini tanpa me-render ulang seluruh form (agar fokus tidak hilang)
+    var booth = el.closest(".booth");
+    if (booth) {
+      var total = draftTotal(key);
+      var cap = capOf(Number(key.split("-")[0]), Number(key.split("-")[1]));
+      booth.classList.toggle("over", total > cap);
+      var st = booth.querySelector(".subtotal b");
+      if (st) st.textContent = fmt(total);
+      var w = booth.querySelector(".warn");
+      if (w) w.textContent = '⚠️ Total bilik (' + fmt(total) + ') melebihi DPT bilik (' + fmt(cap) + '). Kurangi angkanya — bilik ini tidak bisa disimpan.';
+      // status berubah jadi "diubah" bila beda dari tersimpan
+      var saved = state.results[key];
+      var top = booth.querySelector(".booth-top .status");
+      if (top) {
+        if (!saved) { top.className = "status"; top.textContent = "Belum terisi"; }
+        else if (JSON.stringify(saved) === JSON.stringify(state.drafts[key])) { top.className = "status filled"; top.textContent = "✓ Terisi"; }
+        else { top.className = "status dirty"; top.textContent = "Diubah — belum disimpan"; }
+      }
+      var head = booth.closest(".tps-block").querySelector(".tps-head span");
+      if (head) {
+        var tp = Number(key.split("-")[0]);
+        var pt = totals().perTps[tp];
+        head.innerHTML = 'DPT ' + fmt(TPS_LIST[tp - 1].dpt) + ' &bull; Masuk: ' + fmt(pt.total) +
+          ' &bull; No 1: ' + fmt(pt.c[0]) + ' &bull; No 2: ' + fmt(pt.c[1]) +
+          ' &bull; No 3: ' + fmt(pt.c[2]) + ' &bull; Golput: ' + fmt(pt.golput);
+      }
+    }
+  }
+});
+
+document.addEventListener("click", function (e) {
+  var saveBtn = e.target.closest("[data-save]");
+  if (saveBtn) { saveBooth(saveBtn.dataset.save); return; }
+  var photoBtn = e.target.closest("[data-photo]");
+  if (photoBtn) {
+    $("photoInput").dataset.candidate = photoBtn.dataset.photo;
+    $("photoInput").click();
+    return;
+  }
+  var delBtn = e.target.closest("[data-delphoto]");
+  if (delBtn) {
+    if (confirm("Hapus foto calon No Urut " + delBtn.dataset.delphoto + " dan kembali ke placeholder?")) {
+      delete state.photos[delBtn.dataset.delphoto];
+      saveState(); renderBoard();
+    }
+    return;
+  }
+});
+
+function saveBooth(key) {
+  var parts = key.split("-");
+  var cap = capOf(Number(parts[0]), Number(parts[1]));
+  var total = draftTotal(key);
+  if (total > cap) {
+    alert("Tidak bisa disimpan: total Bilik " + parts[1] + " TPS " + parts[0] + " (" + fmt(total) +
+      ") melebihi DPT bilik (" + fmt(cap) + "). Kurangi angkanya dulu.");
+    return;
+  }
+  state.results[key] = state.drafts[key].slice();
+  saveState();
+  renderAll();
+}
+
+/* ================= FOTO ================= */
+$("photoInput").addEventListener("change", function (e) {
+  var file = e.target.files && e.target.files[0];
+  var no = e.target.dataset.candidate;
+  if (!file || !no) { e.target.value = ""; return; }
+  var reader = new FileReader();
+  reader.onload = function (ev) {
+    state.photos[no] = ev.target.result;
+    saveState();
+    renderBoard();
+    renderInputs();
+  };
+  reader.readAsDataURL(file);
+  e.target.value = "";
+});
+
+/* ================= PEMENANG ================= */
+function winner() {
+  var t = totals();
+  var maxVotes = Math.max(t.c[0], t.c[1], t.c[2]);
+  var out = [];
+  t.c.forEach(function (v, i) { if (v === maxVotes) out.push({ cand: CANDIDATES[i], votes: v }); });
+  return out;
+}
+function petalColors() { return ["#f472b6", "#fb7185", "#fda4af", "#fbcfe8", "#ffffff", "#fbbf24", "#ef4444"]; }
+function makePetal(container) {
+  var p = document.createElement("div");
+  p.className = "petal";
+  var size = 12 + Math.random() * 18;
+  var colors = petalColors();
+  p.style.left = Math.random() * 100 + "vw";
+  p.style.width = size + "px";
+  p.style.height = size * 0.8 + "px";
+  p.style.background = colors[Math.floor(Math.random() * colors.length)];
+  p.style.borderRadius = Math.random() > 0.5 ? "50% 0 50% 50%" : "0 50% 50% 50%";
+  p.style.animationDuration = (4 + Math.random() * 5) + "s";
+  p.style.animationDelay = (Math.random() * 2) + "s";
+  p.style.animationName = "fall";
+  container.appendChild(p);
+  setTimeout(function () { p.remove(); }, 11000);
+}
+var petalTimer = null;
+function startPetals() {
+  var c = $("petals");
+  c.innerHTML = "";
+  for (var i = 0; i < 30; i++) makePetal(c);
+  if (petalTimer) clearInterval(petalTimer);
+  petalTimer = setInterval(function () { makePetal(c); }, 350);
+}
+function stopPetals() {
+  if (petalTimer) { clearInterval(petalTimer); petalTimer = null; }
+  $("petals").innerHTML = "";
+}
+function showWinner() {
+  var t = totals();
+  var w = winner();
+  var box = $("winnerBox");
+  if (w.length === 1) {
+    var cand = w[0].cand, votes = w[0].votes;
+    var pct = t.masuk > 0 ? (votes / t.masuk * 100) : 0;
+    box.innerHTML =
+      '<div class="crown">👑</div>' +
+      '<h2>PEMENANG PILKADES 2026</h2>' +
+      '<div class="winner-photo">' + photoHTML(cand) + '</div>' +
+      '<div class="winner-name">' + escapeHtml(cand.name) + '</div>' +
+      '<div class="winner-meta">Nomor Urut ' + cand.no + ' &bull; ' + fmt(votes) + ' suara &bull; ' +
+        pct.toFixed(1).replace(".", ",") + '% dari suara masuk</div>' +
+      '<div class="winner-meta">Total suara masuk: ' + fmt(t.masuk) + ' dari DPT 5.766 &bull; Golput: ' + fmt(t.golput) + '</div>' +
+      '<div class="actions">' +
+        '<button class="btn btn-gold" id="closeWinner">Tutup</button>' +
+        '<button class="btn btn-ghost" id="backCounting">↩ Kembali ke Penghitungan</button>' +
+      '</div>';
+  } else {
+    var rows = w.map(function (x) {
+      return '<div class="tie-list">No Urut ' + x.cand.no + ' — <b>' + escapeHtml(x.cand.name) + '</b>: ' + fmt(x.votes) + ' suara</div>';
+    }).join("");
+    box.innerHTML =
+      '<div class="crown">🤝</div>' +
+      '<h2>HASIL IMBANG!</h2>' +
+      '<p>Dua calon atau lebih memperoleh suara tertinggi yang sama:</p>' + rows +
+      '<div class="actions">' +
+        '<button class="btn btn-gold" id="closeWinner">Tutup</button>' +
+        '<button class="btn btn-ghost" id="backCounting">↩ Kembali ke Penghitungan</button>' +
+      '</div>';
+  }
+  $("overlay").classList.add("show");
+  startPetals();
+  $("closeWinner").onclick = function () { $("overlay").classList.remove("show"); stopPetals(); };
+  $("backCounting").onclick = function () {
+    state.announced = false;
+    saveState();
+    $("overlay").classList.remove("show");
+    stopPetals();
+    renderAll();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+}
+$("announceBtn").addEventListener("click", function () {
+  if (filledCount() < 13) return;
+  var t = totals();
+  var w = winner();
+  var msg = w.length === 1
+    ? "Umumkan " + w[0].cand.name + " (No Urut " + w[0].cand.no + ", " + fmt(w[0].votes) +
+      " suara) sebagai pemenang Pilkades Kasomalang Kulon 2026?\n\nTotal suara masuk: " + fmt(t.masuk) + "."
+    : "Hasilnya IMBANG antara " + w.map(function (x) { return x.cand.name; }).join(" dan ") +
+      " (" + fmt(w[0].votes) + " suara). Tetap tampilkan layar pengumuman?";
+  if (!confirm(msg)) return;
+  state.announced = true;
+  saveState();
+  renderAll();
+  showWinner();
+});
+
+/* ================= RESET ================= */
+$("resetBtn").addEventListener("click", function () {
+  if (!confirm("Reset SEMUA hasil perhitungan (13 bilik) dan foto yang di-upload? Tindakan ini tidak bisa dibatalkan.")) return;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) { /* abaikan */ }
+  state = { results: emptyResults(), drafts: emptyDrafts(), photos: {}, announced: false };
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+/* ================= INIT ================= */
+loadState();
+renderAll();
+</script>
+</body>
+</html>
